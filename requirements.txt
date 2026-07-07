@@ -1,0 +1,21 @@
+# Ball-Knowledge — event-data ingest stack (Python 3.12)
+# Event sources
+statsbombpy>=1.14
+kloppy>=3.15
+# Action-value modeling: events -> SPADL -> VAEP + xT
+socceraction>=1.5,<2
+multimethod<2         # socceraction 1.5.x needs the pre-2.0 `overload` API
+# VAEP score/concede classifiers: we keep BOTH gradient boosters and select the
+# better-CALIBRATED one per target (proper scoring: CV log-loss/Brier on a TEMPORAL
+# split), optionally soft-ensembling. Runtime note: xgboost needs arm64 libomp
+# (`brew install libomp`, installed at /opt/homebrew) — verified loading 2026-07-07.
+xgboost>=2.0
+scikit-learn>=1.4     # HistGradientBoostingClassifier (OpenMP-free) — the ensemble partner
+# Data / stats
+pandas>=2.2
+numpy>=1.26
+scipy>=1.11           # percentile + z-score normalization
+pyarrow>=15           # parquet
+duckdb>=1.1           # final analytical view
+pydantic>=2.7         # validation at every handoff
+tqdm>=4.66

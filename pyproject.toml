@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ball-knowledge"
+version = "0.0.1"
+description = "Football event-data bank: StatsBomb + Wyscout -> VAEP/xT position-normalized player fingerprints"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+
+[tool.setuptools.packages.find]
+include = ["ball_knowledge*"]
+
+# ── Lint / format ────────────────────────────────────────────
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]  # errors, pyflakes, isort, pyupgrade, bugbear, simplify
+
+# ── Types ────────────────────────────────────────────────────
+[tool.mypy]
+python_version = "3.12"
+files = ["ball_knowledge"]
+warn_unused_ignores = true
+ignore_missing_imports = true  # socceraction/statsbombpy/kloppy ship no type stubs
+
+# ── Tests ────────────────────────────────────────────────────
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]  # import ball_knowledge from the repo root without an editable install
+addopts = "-q"
+markers = [
+    "integration: hits the network (StatsBomb/Wyscout) or trains models; excluded from CI",
+]

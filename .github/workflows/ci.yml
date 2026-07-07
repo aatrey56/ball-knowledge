@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install quality tooling + light runtime
+        # Kept light on purpose: ruff/mypy need no heavy deps (mypy ignores missing
+        # stubs), and CI-run tests are the no-network unit tests. Heavy event-data /
+        # model deps (socceraction, xgboost, kloppy) are only needed for the
+        # integration tests, which are excluded from CI.
+        run: |
+          python -m pip install --upgrade pip
+          pip install ruff mypy pytest pydantic pandas
+
+      - name: Lint (ruff)
+        run: ruff check .
+
+      - name: Format check (ruff)
+        run: ruff format --check .
+
+      - name: Type-check (mypy)
+        run: mypy ball_knowledge
+
+      - name: Unit tests (no network)
+        run: pytest -m "not integration"
